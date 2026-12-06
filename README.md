@@ -7,6 +7,8 @@ Two mods for **[larp](https://github.com/gamingwithhomie/larp)** (GTA VI, game b
 | **Phone web apps** | `larp_phone_web.dll` | Adds **YouTube** and a **web browser** (DuckDuckGo) to the in-game phone. The real mobile sites show on the phone's 3D screen. |
 | **Live TV** | `larp_tv.dll` | Puts **live TV channels** on the in-game TVs, with their sound, and turns the game's own TV sound down. |
 
+> **The phone mod is ReVIctory's work.** YouTube and the browser on the phone come from the `phone_yt` module of **[ReVIctory](https://github.com/ReTerryDavis/ReVIctory)** (by zeex64, SovietBearz0r and the ReVIctory contributors), ported here to run as a larp mod. All credit for the original feature goes to them.
+
 Both are independent: install one, the other or both. They work with any larp install, and the **[LARP Launcher](https://github.com/aaddrruuss/larp-launcher)** can turn them on and off from its **Mods** tab.
 
 > **Not affiliated with** Rockstar Games, Take-Two, Microsoft, Google / YouTube, DuckDuckGo, any TV broadcaster, the larp project or the ReVIctory project. No game files are included. The mods open public websites in Microsoft Edge WebView2, exactly as a browser would, and include no TV channels: you add your own.
@@ -149,7 +151,7 @@ cargo test --release
 
 ## Credits
 
-- **[ReVIctory](https://github.com/ReTerryDavis/ReVIctory)** by ReTerryDavis and contributors: the phone web apps are a port of its `phone_yt` module (YouTube on the phone, the WebView2 host, the phone hooks). GPL-3.0.
+- **[ReVIctory](https://github.com/ReTerryDavis/ReVIctory)** by ReTerryDavis and contributors: the phone mod is a port of its `phone_yt` module ([`apps/victory/src/phone_yt`](https://github.com/ReTerryDavis/ReVIctory/tree/main/apps/victory/src/phone_yt)), written by **zeex64** and **SovietBearz0r**: YouTube on the phone, the WebView2 host and the phone hooks. The TV mod reuses that WebView2 host. GPL-3.0.
 - **[larp](https://github.com/gamingwithhomie/larp)** by gamingwithhomie and contributors: the runner these mods are made for. GPL-3.0.
 
 ## License
