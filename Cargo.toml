@@ -1,0 +1,55 @@
+[package]
+name = "larp-phone-web"
+description = "Two larp mods for GTA VI: YouTube and a web browser on the in-game phone (larp_phone_web.dll), and live TV channels on the in-game TVs (larp_tv.dll). Phone part ported from ReVIctory's phone_yt (GPL-3.0)."
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+# One source, two mods: build with `--no-default-features --features phone`
+# (larp_phone_web.dll: YouTube and the browser on the phone) and with
+# `--features tv` (copied as larp_tv.dll: channels on the in-game TVs).
+[features]
+default = ["phone", "tv"]
+phone = []
+tv = []
+
+[lib]
+name = "larp_phone_web"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1.0.104"
+tracing = "0.1.44"
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D12",
+    "Win32_Graphics_Dxgi_Common",
+] }
+windows-core = "0.62.2"
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_UI_Input",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[dev-dependencies]
+windows = { version = "0.62.2", features = ["Win32_Graphics_Dxgi", "Win32_Security", "Win32_System_Threading"] }
