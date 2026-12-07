@@ -78,6 +78,13 @@ pub fn cycle() -> usize {
     next
 }
 
+/// Channel 1 on, whatever `tv-channels.txt` lists (the tests' TV).
+#[cfg(test)]
+pub fn switch_on_for_test() {
+    CHANNEL.store(1, Ordering::Relaxed);
+    GAME_TV_LOWERED.store(false, Ordering::Relaxed);
+}
+
 fn now_ms() -> u64 {
     static START: OnceLock<Instant> = OnceLock::new();
     START.get_or_init(Instant::now).elapsed().as_millis() as u64

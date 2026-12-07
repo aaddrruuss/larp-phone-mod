@@ -18,6 +18,7 @@ Both are independent: install one, the other or both. They work with any larp in
 ## Requirements
 
 - larp for game build **1.0.2.1**. On another build the mods detect the mismatch and stay off: they do not patch anything that does not match.
+- larp **v1.1.x** or **v1.2.4+** ([LarpCity](https://github.com/larpcity/larp)). Since v1.2.4 larp delay-loads `d3d12.dll`; mods **v1.0.1** and later handle it (v1.0.0 draws nothing on the phone and TV screens with it).
 - **Microsoft Edge WebView2 Runtime** (already on Windows 11; on Windows 10 install it from Microsoft if missing).
 - An internet connection, to load the sites and channels.
 
@@ -124,7 +125,7 @@ Everything stays in the `Larp\` folder (portable, nothing in `%LOCALAPPDATA%`):
 
 The mods do not change larp or the game files. Loaded by larp from `mods\`, they:
 
-- hook larp's `D3D12CreateDevice` import to patch the command lists' barriers. When the game finishes drawing the phone or TV screen, the mod copies its own picture into that texture;
+- hook larp's `D3D12CreateDevice` import (ordinary or delay-loaded) to patch the command lists' barriers. When the game finishes drawing the phone or TV screen, the mod copies its own picture into that texture;
 - show the sites in an off-screen Microsoft Edge WebView2 window and capture it about 30 times a second;
 - hook the phone's UI functions in the game image (phone mod only), checking every function's bytes first: on any mismatch they hook nothing;
 - read the keyboard, mouse and controller, and hold them back from the game while a phone app is open.

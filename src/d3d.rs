@@ -97,7 +97,11 @@ fn reals(list: *mut c_void) -> (usize, usize) {
 pub unsafe fn hook_device_creation() {
     // SAFETY: the same signature as the import.
     match unsafe { crate::iat::patch("d3d12.dll", "D3D12CreateDevice", create_device as *const () as usize) } {
-        Some(real) => REAL_CREATE.store(real, Ordering::Release),
+        Some(crate::iat::Was::Function(real)) => REAL_CREATE.store(real, Ordering::Release),
+        // Delay-loaded (larp v1.2.4+): the real export is looked up at the
+        // first call, once larp has chosen its Agility SDK version; loading
+        // d3d12.dll here, before that, would load the wrong runtime.
+        Some(crate::iat::Was::Delayed) => diag_log("D3D12CreateDevice is delay-loaded: resolved at its first call"),
         None => diag_log("larp.exe imports no D3D12CreateDevice: the phone screen is not drawn"),
     }
 }
@@ -108,8 +112,20 @@ unsafe extern "system" fn create_device(
     riid: *const GUID,
     out: *mut *mut c_void,
 ) -> HRESULT {
-    // SAFETY: the real export, saved before ours replaced it.
-    let real: CreateDevice = unsafe { std::mem::transmute(REAL_CREATE.load(Ordering::Acquire)) };
+    let mut real = REAL_CREATE.load(Ordering::Acquire);
+    if real == 0 {
+        // A delay-loaded import: larp is creating its device, so its runtime
+        // choice is made; d3d12.dll is loaded as the delay-load stub would.
+        match crate::iat::resolve("d3d12.dll", "D3D12CreateDevice") {
+            Some(f) => {
+                REAL_CREATE.store(f, Ordering::Release);
+                real = f;
+            }
+            None => return windows::Win32::Foundation::E_FAIL,
+        }
+    }
+    // SAFETY: the real export.
+    let real: CreateDevice = unsafe { std::mem::transmute(real) };
     // SAFETY: the caller's arguments, unchanged.
     let hr = unsafe { real(adapter, level, riid, out) };
     if hr.is_ok() && !out.is_null() && DEVICE.get().is_none() {
@@ -752,9 +768,8 @@ mod tests {
                 .CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() })
                 .unwrap();
             // The TV on (first channel), a green channel frame (BGRA).
-            while crate::tv_screen::current() != 1 {
-                crate::tv_screen::cycle();
-            }
+            // The mod ships no channels: switch the TV on directly.
+            crate::tv_screen::switch_on_for_test();
             crate::tv_screen::submit(2, 2, &[0x20, 0xE0, 0x10, 0xFF].repeat(4));
             // A volume change: its bar shows on the picture.
             crate::tv_screen::step_volume(0);

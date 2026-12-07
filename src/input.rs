@@ -36,7 +36,7 @@ type KeyStateFn = unsafe extern "system" fn(i32) -> i16;
 
 pub unsafe fn hook_keyboard() {
     // SAFETY: the same signature as the import.
-    match unsafe { crate::iat::patch("user32.dll", "GetAsyncKeyState", key_state as *const () as usize) } {
+    match unsafe { crate::iat::patch_now("user32.dll", "GetAsyncKeyState", key_state as *const () as usize) } {
         Some(real) => REAL_KEY_STATE.store(real, Ordering::Release),
         None => diag_log("larp.exe imports no GetAsyncKeyState: the keyboard also reaches the title"),
     }
@@ -99,7 +99,7 @@ static XHELD: std::sync::atomic::AtomicU16 = std::sync::atomic::AtomicU16::new(0
 
 pub unsafe fn hook_pad() {
     // SAFETY: the same signature as the import.
-    match unsafe { crate::iat::patch("xinput1_4.dll", "XInputGetState", xinput_state as *const () as usize) } {
+    match unsafe { crate::iat::patch_now("xinput1_4.dll", "XInputGetState", xinput_state as *const () as usize) } {
         Some(real) => REAL_XINPUT.store(real, Ordering::Release),
         None => diag_log("larp.exe imports no XInputGetState: the pad's sticks do not move the phone's cursor"),
     }

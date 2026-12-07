@@ -1,7 +1,7 @@
 [package]
 name = "larp-phone-web"
 description = "Two larp mods for GTA VI: YouTube and a web browser on the in-game phone (larp_phone_web.dll), and live TV channels on the in-game TVs (larp_tv.dll). Phone part ported from ReVIctory's phone_yt (GPL-3.0)."
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license = "GPL-3.0-only"
 publish = false
